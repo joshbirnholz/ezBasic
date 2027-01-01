@@ -14,4 +14,5 @@ class MainLayout : public pu::ui::Layout {
         MainLayout();
         PU_SMART_CTOR(MainLayout)
         void SetSubtitle(const std::string& text);
+        void ShowError(const std::string& message);
 };

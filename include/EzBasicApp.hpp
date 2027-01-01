@@ -30,6 +30,7 @@ class EzBasicApp : public pu::ui::Application {
 
         std::string bootstrapText;
         std::string bootstrapHash;
+        std::string bootstrapError;
         std::size_t bootstrapSize;
 
         ezbasic::TypingEngine engine;
@@ -70,5 +71,7 @@ class EzBasicApp : public pu::ui::Application {
         void ResetRequests();
 
         void SetBootstrap(const std::string& text, const std::string& hash, std::size_t size);
+        // Put the app in an error state: USB is never started and nothing can be typed.
+        void SetBootstrapError(const std::string& message);
         void PollTyping();
 };

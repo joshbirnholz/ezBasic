@@ -35,3 +35,9 @@ void MainLayout::SetSubtitle(const std::string& text) {
     this->subtitleText->SetText(text);
     this->subtitleText->SetX(960 - (this->subtitleText->GetWidth() / 2));
 }
+
+void MainLayout::ShowError(const std::string& message) {
+    this->subtitleText->SetColor({0xFF, 0x66, 0x66, 0xFF});
+    this->SetSubtitle(message + "\n\nNothing will be typed.");
+    this->subtitleText->SetY(555 - (this->subtitleText->GetHeight() / 2));
+}

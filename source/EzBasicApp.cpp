@@ -30,6 +30,17 @@ void EzBasicApp::OnLoad() {
     this->doneLayout = DoneLayout::New();
 
     this->LoadLayout(this->mainLayout);
+
+    if(!this->bootstrapError.empty()) {
+        this->mainLayout->ShowError(this->bootstrapError);
+        this->SetOnInput([this](const u64 keys_down, const u64, const u64, const pu::ui::TouchPoint) {
+            if(keys_down & HidNpadButton_Plus) {
+                this->Close();
+            }
+        });
+        return;
+    }
+
     this->mainLayout->SetSubtitle("Starting USB keyboard...");
 
     // Initialization only registers descriptors and enables usb:ds; it does
@@ -121,7 +132,7 @@ void EzBasicApp::TypingWorker() {
     this->totalLines.store(lines, std::memory_order_relaxed);
 
     bool succeeded = false;
-    if(ok && lines > 0) {
+    if(ok && !this->bootstrapText.empty()) {
         auto progressCb = [&](size_t typedLines, size_t /*totalLines*/) {
             this->progressLines.store(typedLines, std::memory_order_relaxed);
         };
@@ -220,4 +231,12 @@ void EzBasicApp::SetBootstrap(const std::string& text, const std::string& hash, 
     this->bootstrapText = text;
     this->bootstrapHash = hash;
     this->bootstrapSize = size;
+    this->bootstrapError.clear();
+}
+
+void EzBasicApp::SetBootstrapError(const std::string& message) {
+    this->bootstrapText.clear();
+    this->bootstrapHash.clear();
+    this->bootstrapSize = 0;
+    this->bootstrapError = message;
 }

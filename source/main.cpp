@@ -1,21 +1,12 @@
 #include <switch.h>
 #include <pu/Plutonium>
 #include <EzBasicApp.hpp>
-#include <RomfsBootstrap.hpp>
+#include <BootstrapFile.hpp>
 #include <Utils.hpp>
 
 int main(int argc, char** argv) {
-    Result rc = romfsInit();
-    if(R_FAILED(rc)) {
-        return EXIT_FAILURE;
-    }
-
-    auto textOpt = ezbasic::LoadRomfsText("romfs:/bootstrap.bas");
-    auto fileOpt = ezbasic::LoadRomfsFile("romfs:/bootstrap.bas");
-    if(!textOpt || !fileOpt) {
-        romfsExit();
-        return EXIT_FAILURE;
-    }
+    // hbloader passes the NRO's own path as argv[0].
+    const auto bootstrap = ezbasic::LoadBootstrap(argc > 0 && argv[0] ? argv[0] : "");
 
     auto renderer_opts = pu::ui::render::RendererInitOptions(SDL_INIT_EVERYTHING, pu::ui::render::RendererHardwareFlags);
     renderer_opts.UseImage(pu::ui::render::ImgAllFlags);
@@ -30,7 +21,11 @@ int main(int argc, char** argv) {
     auto renderer = pu::ui::render::Renderer::New(renderer_opts);
     auto app = EzBasicApp::New(renderer);
 
-    app->SetBootstrap(*textOpt, fileOpt->sha256, fileOpt->size);
+    if(bootstrap.error.empty()) {
+        app->SetBootstrap(bootstrap.text, bootstrap.sha256, bootstrap.size);
+    } else {
+        app->SetBootstrapError(bootstrap.error);
+    }
 
     const auto load_rc = app->Load();
     if(R_FAILED(load_rc)) {
@@ -39,6 +34,5 @@ int main(int argc, char** argv) {
 
     app->ShowWithFadeIn();
 
-    romfsExit();
     return 0;
 }

@@ -1,12 +1,14 @@
-#include "RomfsBootstrap.hpp"
+#include "BootstrapFile.hpp"
+#include "HidEncode.hpp"
 #include "Utils.hpp"
 
+#include <algorithm>
 #include <cstdio>
-#include <cstdlib>
+#include <utility>
 
 namespace ezbasic {
 
-std::optional<RomfsFile> LoadRomfsFile(const std::string& path) {
+std::optional<LoadedFile> LoadFile(const std::string& path) {
     std::FILE* fp = std::fopen(path.c_str(), "rb");
     if (!fp) {
         return std::nullopt;
@@ -38,7 +40,7 @@ std::optional<RomfsFile> LoadRomfsFile(const std::string& path) {
     }
     std::fclose(fp);
 
-    RomfsFile result;
+    LoadedFile result;
     result.data = std::move(buffer);
     result.size = size;
     result.sha256 = Sha256ToString(CalculateSha256(result.data.data(), result.size));
@@ -77,16 +79,58 @@ std::string StripLeadingComments(const std::string& text) {
         break;
     }
     
-    return text.substr(pos);
+    // pos is one past the end when the last line has no trailing newline.
+    return pos < text.size() ? text.substr(pos) : std::string();
 }
 
-std::optional<std::string> LoadRomfsText(const std::string& path) {
-    auto file = LoadRomfsFile(path);
-    if (!file) {
-        return std::nullopt;
+std::string BootstrapPathFor(const std::string& nroPath) {
+    const std::size_t slash = nroPath.rfind('/');
+    if (slash == std::string::npos) {
+        return "";
     }
-    std::string raw(reinterpret_cast<const char*>(file->data.data()), file->size);
-    return StripLeadingComments(raw);
+    return nroPath.substr(0, slash + 1) + "bootstrap.bas";
+}
+
+BootstrapResult LoadBootstrap(const std::string& nroPath) {
+    BootstrapResult result;
+
+    const std::string path = BootstrapPathFor(nroPath);
+    if (path.empty()) {
+        result.error = "Could not determine the folder ezBasic was launched from.";
+        return result;
+    }
+
+    auto file = LoadFile(path);
+    if (!file) {
+        result.error = "bootstrap.bas could not be found or read.\nExpected at:\n" + path;
+        return result;
+    }
+
+    const std::string raw(file->data.begin(), file->data.end());
+    std::string text = StripLeadingComments(raw);
+    if (text.empty()) {
+        result.error = "bootstrap.bas contains no code to type.";
+        return result;
+    }
+
+    // Only a prefix is stripped, so line numbers can be counted in the raw file.
+    const std::size_t stripped = raw.size() - text.size();
+    std::size_t line = 1 + std::count(raw.begin(), raw.begin() + stripped, '\n');
+    for (std::size_t i = 0; i < text.size(); ++i) {
+        if (text[i] == '\r' && i + 1 < text.size() && text[i + 1] == '\n') continue;
+        HidStroke stroke;
+        if (!HidEncode(text[i], stroke)) {
+            result.error = "bootstrap.bas has a character that cannot be typed\non line "
+                + std::to_string(line) + ".";
+            return result;
+        }
+        if (text[i] == '\n') ++line;
+    }
+
+    result.text = std::move(text);
+    result.sha256 = file->sha256;
+    result.size = file->size;
+    return result;
 }
 
 } // namespace ezbasic

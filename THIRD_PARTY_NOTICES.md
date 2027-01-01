@@ -44,9 +44,9 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## Embedded SmileBASIC bootstrap
+## Sample SmileBASIC bootstrap
 
-`romfs/bootstrap.bas` is from [kurumuz/ns2jb](https://gitlab.com/kurumuz/ns2jb), a fork of [pepsipu/ns2jb](https://gitlab.com/pepsipu/ns2jb). The payload is embedded in the source tree and in the built NRO. The public upstream projects' default-branch file listings contain no `LICENSE` file, and GitLab reports no recognized project license. This repository does not claim ownership of the bootstrap or grant rights to redistribute it. Obtain permission from the relevant upstream rights holder before publishing the source or an NRO containing this payload.
+`examples/bootstrap.bas` is from [kurumuz/ns2jb](https://gitlab.com/kurumuz/ns2jb), a fork of [pepsipu/ns2jb](https://gitlab.com/pepsipu/ns2jb). The payload is included in the source tree only; it is not embedded in the built NRO. The public upstream projects' default-branch file listings contain no `LICENSE` file, and GitLab reports no recognized project license. This repository does not claim ownership of the bootstrap or grant rights to redistribute it. Obtain permission from the relevant upstream rights holder before publishing source containing this payload.
 
 ## ezBasic
 

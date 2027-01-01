@@ -40,12 +40,11 @@ include $(DEVKITPRO)/libnx/switch_rules
 TARGET		:=	ezBasic
 APP_TITLE	:=	ezBasic
 APP_AUTHOR	:=	StonedModder
-APP_VERSION	:=	1.0.0
+APP_VERSION	:=	1.1.0
 BUILD		:=	build
 SOURCES		:=	source
 DATA		:=	data
 INCLUDES	:=	include
-ROMFS		:=	romfs
 
 #---------------------------------------------------------------------------------
 # options for code generation
@@ -194,11 +193,6 @@ ifeq ($(strip $(NO_NACP)),)
 $(OUTPUT).nro	:	$(OUTPUT).elf $(OUTPUT).nacp
 else
 $(OUTPUT).nro	:	$(OUTPUT).elf
-endif
-
-# Ensure replacing bootstrap.bas and running `make` regenerates the NRO.
-ifneq ($(strip $(ROMFS)),)
-$(OUTPUT).nro: $(TOPDIR)/$(ROMFS)/bootstrap.bas
 endif
 
 else
