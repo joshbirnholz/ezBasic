@@ -57,6 +57,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The release already exists when the tag was created from GitHub's release page.
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" ezBasic.nro --repo "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" ezBasic.nro \
             --repo "$GITHUB_REPOSITORY" \
             --title "ezBasic $GITHUB_REF_NAME" \
