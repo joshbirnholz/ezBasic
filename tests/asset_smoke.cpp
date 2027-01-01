@@ -52,6 +52,11 @@ int main(int argc, char** argv) {
     assert(argc == 2);
     TestLoadBootstrap();
 
+    // Letters use standard shift: uppercase needs Left Shift, lowercase none.
+    ezbasic::HidStroke up, lo;
+    assert(ezbasic::HidEncode('A', up) && up.key == 4 && up.mods == 2);
+    assert(ezbasic::HidEncode('a', lo) && lo.key == 4 && lo.mods == 0);
+
     const std::string sample = "' header one\r\n  \t\r\n  ' header two\n\nVAR X=1\r\n' keep later comments\n";
     const std::string stripped = ezbasic::StripLeadingComments(sample);
     assert(stripped == "VAR X=1\r\n' keep later comments\n");

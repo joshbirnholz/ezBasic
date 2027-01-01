@@ -10,11 +10,11 @@ bool HidEncode(char c, HidStroke& out) {
 
     if (uc >= 'a' && uc <= 'z') {
         out.key = 4 + (uc - 'a');
-        out.mods = 2; // Left Shift — inverted shift for lowercase
         return true;
     }
     if (uc >= 'A' && uc <= 'Z') {
         out.key = 4 + (uc - 'A');
+        out.mods = 2; // Left Shift for uppercase
         return true;
     }
     if (uc >= '1' && uc <= '9') {

@@ -14,6 +14,7 @@ A Plutonium-based Nintendo Switch homebrew app that exposes the console as a USB
 
 - Loads `bootstrap.bas` from the folder containing the NRO. If it is missing, unreadable, empty, or contains characters that cannot be typed, ezBasic shows an error and types nothing.
 - Strips leading BASIC comment and blank lines before typing.
+- Types letters with standard keyboard shift (uppercase uses Shift). The target must not have Caps Lock enabled.
 - Preflights the payload against the supported keyboard mapping before sending any keystrokes.
 - Waits for USB host configuration and HID report-descriptor acknowledgement before enabling typing.
 - Shows typing progress and completion; **B** cancels and **+** exits.
@@ -39,7 +40,7 @@ make -C Plutonium/Plutonium
 make -j4
 ```
 
-The output is `ezBasic.nro`. The NACP metadata uses title `ezBasic`, author `StonedModder`, version `1.1.0`.
+The output is `ezBasic.nro`. The NACP metadata uses title `ezBasic`, author `StonedModder`, version `1.1.1`.
 
 ### Host tests
 
